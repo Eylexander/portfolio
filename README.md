@@ -12,7 +12,7 @@
 My personal portfolio website and blog. Contains a Next.js frontend and a Go backend with MongoDB.
 
 ## Features
-- **Custom Design**: Boids canvas simulation background, Tailwind styling, and Framer Motion animations.
+- **Custom Design**: WebGL halftone flow-field background (cursor lens, click ripples, theme-aware palettes), Tailwind styling, and Framer Motion animations.
 - **Admin Panel**: Backend interface to write/edit markdown articles, trigger database backups, and manage website settings.
 - **Articles & Projects**: Markdown-supported articles with math rendering (KaTeX) and syntax highlighting.
 - **Internationalization (i18n)**: English and French translation routing (`next-intl`), with an Ollama backend integration to auto-translate content between locales.

@@ -74,7 +74,7 @@ export default function PageNav({ backLabel, backHref = "/", onBack }: PageNavPr
         initial={{ opacity: 0, y: -16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 sm:px-6 py-4 backdrop-blur-md bg-background/70 border-b border-border/40"
+        className="fixed top-3 inset-x-3 sm:top-4 sm:inset-x-6 z-50 mx-auto max-w-5xl flex items-center justify-between pl-4 pr-1.5 sm:pl-5 py-1.5 rounded-full backdrop-blur-xl bg-background/70 border border-border/60 shadow-[0_10px_40px_-16px_hsl(var(--foreground)/0.25)]"
       >
         {/* Left: Back to Home */}
         {onBack ? (
@@ -108,27 +108,25 @@ export default function PageNav({ backLabel, backHref = "/", onBack }: PageNavPr
         )}
 
         {/* Center: Navigation Links (Desktop) */}
-        <div className="hidden md:flex items-center gap-8 absolute left-1/2 -translate-x-1/2">
+        <div className="hidden md:flex items-center gap-1 absolute left-1/2 -translate-x-1/2">
           {navLinks.map((link) => {
             const isActive = pathname.startsWith(link.href);
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`group relative py-1 text-sm font-semibold tracking-[0.15em] transition-colors duration-300 ${
-                  isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                className={`relative isolate px-3.5 py-1.5 rounded-full font-mono text-xs tracking-[0.12em] transition-colors duration-300 ${
+                  isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
                 }`}
               >
-                {link.label}
-                {isActive ? (
-                  <motion.div
+                {isActive && (
+                  <motion.span
                     layoutId="nav-indicator"
-                    className="absolute -bottom-1 left-0 right-0 h-0.5 bg-primary rounded-full"
+                    className="absolute inset-0 -z-10 rounded-full bg-primary/10 border border-primary/30"
                     transition={{ type: "spring", stiffness: 350, damping: 30 }}
                   />
-                ) : (
-                  <span className="absolute -bottom-1 left-0 h-0.5 bg-primary rounded-full transition-all duration-300 ease-out w-0 group-hover:w-full" />
                 )}
+                {link.label}
               </Link>
             );
           })}
@@ -190,10 +188,11 @@ export default function PageNav({ backLabel, backHref = "/", onBack }: PageNavPr
                   >
                     <Link
                       href={link.href}
-                      className={`block py-4 text-2xl font-bold tracking-widest transition-colors duration-300 ${
+                      className={`block py-4 font-display text-4xl font-extrabold tracking-tight transition-colors duration-300 ${
                         isActive ? "text-primary" : "text-foreground/70 hover:text-foreground"
                       }`}
                     >
+                      <span className="mr-3 align-top font-mono text-xs font-normal text-primary/70">0{i + 1}</span>
                       {link.label}
                     </Link>
                   </motion.div>

@@ -41,6 +41,9 @@ html {
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 98%;
 
+    /* Spot — second riso ink (title misregistration; matches HalftoneBackground) */
+    --spot: 338 78% 58%;
+
     /* Radius */
     --radius: 0.75rem;
   }
@@ -77,6 +80,9 @@ html {
 
     --destructive: 0 68% 55%;
     --destructive-foreground: 0 0% 98%;
+
+    /* Spot — icy cyan aurora */
+    --spot: 190 85% 62%;
   }
 }
 
@@ -88,6 +94,29 @@ html {
   body {
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-bricolage), var(--font-inter), system-ui, sans-serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
+  }
+
+  /* Paper grain over the page background, beneath all content */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .dark body::before {
+    opacity: 0.04;
   }
 
   /* Custom scrollbar */
@@ -116,20 +145,32 @@ html {
     text-wrap: balance;
   }
 
-  /* Noise texture overlay (subtle, for cards) */
-  .noise {
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  /* Riso misregistration: two offset ink layers behind the text */
+  .riso {
+    text-shadow:
+      0.035em 0.025em 0 hsl(var(--primary) / 0.35),
+      -0.025em -0.015em 0 hsl(var(--spot) / 0.3);
+  }
+  .dark .riso {
+    text-shadow:
+      0.03em 0.02em 0 hsl(var(--primary) / 0.5),
+      -0.02em -0.015em 0 hsl(var(--spot) / 0.35),
+      0 0 0.5em hsl(var(--primary) / 0.3);
   }
 
-  /* Gradient text helper */
-  .text-gradient {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(290 55% 65%) 100%);
+  /* Cursor-following glow; the element sets --mx / --my on mousemove */
+  .spotlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 25;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), hsl(var(--primary) / 0.12), transparent 45%);
   }
-
-  /* Glow effect */
-  .glow-primary {
-    box-shadow: 0 0 20px -4px hsl(var(--primary) / 0.4);
+  .spotlight:hover::after {
+    opacity: 1;
   }
 }
 

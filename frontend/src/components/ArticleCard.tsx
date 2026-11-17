@@ -29,7 +29,12 @@ export default function ArticleCard({ article, featured = false, hero = false }:
       <motion.article
         whileHover={{ y: -4 }}
         transition={{ type: "spring", stiffness: 400, damping: 25 }}
-        className={`group relative bg-card border rounded-xl overflow-hidden hover:shadow-lg hover:shadow-foreground/5 transition-shadow duration-300 cursor-pointer flex ${hero ? "flex-col md:flex-row md:h-80" : "flex-col"} ${
+        onMouseMove={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+          e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+        }}
+        className={`spotlight group relative bg-card border rounded-xl overflow-hidden hover:shadow-lg hover:shadow-foreground/5 transition-shadow duration-300 cursor-pointer flex ${hero ? "flex-col md:flex-row md:h-80" : "flex-col"} ${
           featured ? "border-primary/50 shadow-primary/10 h-full" : "border-border hover:border-border/80"
         }`}
       >

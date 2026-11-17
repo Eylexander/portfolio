@@ -1,9 +1,9 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import BoidsBackground from "./BoidsBackground";
+import HalftoneBackground from "./HalftoneBackground";
 
-export default function BoidsWrapper() {
+export default function BackgroundWrapper() {
   const pathname = usePathname() || "";
 
   const isHome = pathname === "/";
@@ -20,7 +20,7 @@ export default function BoidsWrapper() {
   }
 
   return (
-    <BoidsBackground
+    <HalftoneBackground
       className={`transition-all duration-700 ease-in-out ${backgroundClass}`}
     />
   );
