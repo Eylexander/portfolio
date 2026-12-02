@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import Cookies from 'js-cookie';
-import { apiClient } from '@/lib/api-client';
+import { apiClient, setUnauthorizedHandler } from '@/lib/api-client';
 
 interface AuthState {
   token: string | null;
@@ -52,3 +52,5 @@ export const useAuthStore = create<AuthState>()(
     }
   )
 );
+
+setUnauthorizedHandler(() => useAuthStore.getState().logout());

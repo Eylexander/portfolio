@@ -118,19 +118,14 @@ export default function ArticleEditor({
       rehostMarkdownImages(formData.content["fr-FR"]),
     ]);
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const payload: any = {
+    const payload: Partial<Article> = {
       ...formData,
       tags: tagsArray,
       project_date: projectDateIso,
+      project_end_date: projectEndDateIso ?? null, // null clears the end date server-side
       cover_image: coverImage,
       content: { "en-US": contentEn, "fr-FR": contentFr },
     };
-    if (projectEndDateIso !== undefined) {
-      payload.project_end_date = projectEndDateIso;
-    } else {
-      payload.project_end_date = null;
-    }
 
     try {
       if (isNew) {

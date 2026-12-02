@@ -129,7 +129,7 @@ func (a *API) ImportBackup(c *gin.Context) {
 			uploadDir := "uploads"
 			os.MkdirAll(uploadDir, os.ModePerm)
 			fileName := filepath.Join(uploadDir, filepath.Base(f.Name))
-			
+
 			destFile, err := os.Create(fileName)
 			if err == nil {
 				io.Copy(destFile, rc)

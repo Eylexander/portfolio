@@ -6,7 +6,6 @@ replace eylexander/portfolio/backend/src/api => ./src/api
 
 require (
 	github.com/gin-gonic/gin v1.12.0
-	github.com/go-resty/resty/v2 v2.17.2
 	github.com/golang-jwt/jwt/v5 v5.3.1
 	github.com/joho/godotenv v1.5.1
 	go.mongodb.org/mongo-driver v1.17.10

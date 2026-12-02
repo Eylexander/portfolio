@@ -2,10 +2,15 @@
 
 import axios, { AxiosInstance } from 'axios';
 import Cookies from 'js-cookie';
-import { useAuthStore } from '@/store/authStore';
-import { Article, LoginResponse, Settings } from '@/types';
+import { AboutData, Article, ContactMessage, LoginResponse, Settings } from '@/types';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || '';
+
+// Set by the auth store; keeps this module free of a store import (no cycle).
+let onUnauthorized = () => {};
+export const setUnauthorizedHandler = (fn: () => void) => {
+	onUnauthorized = fn;
+};
 
 class ApiClient {
 	private client: AxiosInstance;
@@ -30,7 +35,7 @@ class ApiClient {
 			(response) => response,
 			(error) => {
 				if (error.response && error.response.status === 401) {
-					useAuthStore.getState().logout();
+					onUnauthorized();
 				}
 				return Promise.reject(error);
 			}
@@ -113,10 +118,8 @@ class ApiClient {
 		await this.client.post('/contact', data);
 	}
 
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	async getContactMessages(): Promise<any[]> {
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		const response = await this.client.get<any[]>('/messages');
+	async getContactMessages(): Promise<ContactMessage[]> {
+		const response = await this.client.get<ContactMessage[]>('/messages');
 		return response.data;
 	}
 
@@ -125,13 +128,13 @@ class ApiClient {
 	}
 
 	// About
-	async getAboutData(): Promise<import('@/types').AboutData> {
-		const response = await this.client.get<import('@/types').AboutData>('/about');
+	async getAboutData(): Promise<AboutData> {
+		const response = await this.client.get<AboutData>('/about');
 		return response.data;
 	}
 
-	async updateAboutData(data: import('@/types').AboutData): Promise<import('@/types').AboutData> {
-		const response = await this.client.put<import('@/types').AboutData>('/about', data);
+	async updateAboutData(data: AboutData): Promise<AboutData> {
+		const response = await this.client.put<AboutData>('/about', data);
 		return response.data;
 	}
 
