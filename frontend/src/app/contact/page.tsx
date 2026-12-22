@@ -1,11 +1,12 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import apiClient from "@/lib/api-client";
 import { Github, AtSign, Mail, Twitter } from "lucide-react";
 import toast from "react-hot-toast";
 import { useTranslations } from "next-intl";
+import Captcha, { type CaptchaElement } from "@/components/Captcha";
 import { pageStagger as stagger, pageFadeUp as fadeUp } from "@/lib/animations";
 
 const inputClass =
@@ -21,6 +22,7 @@ export default function ContactPage() {
     website: "", // Honeypot field
   });
   const [isSending, setIsSending] = useState(false);
+  const captchaRef = useRef<CaptchaElement>(null);
 
   const socialLinks = [
     {
@@ -55,18 +57,24 @@ export default function ContactPage() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const captcha = String(new FormData(e.currentTarget).get("altcha") ?? "");
     setIsSending(true);
     try {
-      await apiClient.sendContactMessage(formData);
+      await apiClient.sendContactMessage({ ...formData, captcha });
       toast.success(t("success"));
       setFormData({ name: "", email: "", subject: "", message: "", website: "" });
+      captchaRef.current?.reset?.();
     } catch (err: unknown) {
-      const error = err as { response?: { data?: { error?: string } } };
+      const error = err as { response?: { data?: { error?: string; code?: string } } };
       toast.error(
-        error.response?.data?.error || "Failed to send message. Please try again."
+        error.response?.data?.code === "captcha_failed"
+          ? t("captcha_failed")
+          : error.response?.data?.error || "Failed to send message. Please try again."
       );
+      // Each solution works only once, so get a new one ready for the retry.
+      captchaRef.current?.verify?.();
     } finally {
       setIsSending(false);
     }
@@ -204,6 +212,8 @@ export default function ContactPage() {
                 autoComplete="off"
               />
             </div>
+
+            <Captcha ref={captchaRef} />
 
             <motion.button
               whileHover={{ scale: 1.01 }}

@@ -30,6 +30,7 @@
     "submit": "Send Message",
     "sending": "Sending…",
     "success": "Message sent!",
+    "captcha_failed": "We couldn't verify you're human. Please try sending again.",
     "placeholder_name": "John Doe",
     "placeholder_email": "john@example.com",
     "placeholder_subject": "Project Inquiry",

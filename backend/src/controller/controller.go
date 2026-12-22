@@ -5,9 +5,10 @@ import (
 )
 
 type Controller struct {
-	ds datastore.DataStore
+	ds      datastore.DataStore
+	captcha *captcha
 }
 
 func NewController(ds datastore.DataStore) *Controller {
-	return &Controller{ds: ds}
+	return &Controller{ds: ds, captcha: newCaptcha()}
 }

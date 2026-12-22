@@ -1,11 +1,24 @@
 package api
 
 import (
+	"errors"
+	"eylexander/portfolio/backend/src/controller"
 	"eylexander/portfolio/backend/src/models"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
 )
+
+// GetContactChallenge returns a new captcha challenge for the contact form
+func (a *API) GetContactChallenge(c *gin.Context) {
+	challenge, err := a.ctrl.NewCaptchaChallenge()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create challenge"})
+		return
+	}
+	c.Header("Cache-Control", "no-store")
+	c.JSON(http.StatusOK, challenge)
+}
 
 // SubmitContact handles contact form submissions
 func (a *API) SubmitContact(c *gin.Context) {
@@ -45,6 +58,11 @@ func (a *API) SubmitContact(c *gin.Context) {
 	msg.IPAddress = c.ClientIP()
 
 	if err := a.ctrl.SubmitContactMessage(c.Request.Context(), &msg); err != nil {
+		if errors.Is(err, controller.ErrCaptchaFailed) {
+			// The code lets the frontend show a translated message
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Captcha verification failed, please try again", "code": "captcha_failed"})
+			return
+		}
 		// Differentiate between rate limit and internal error?
 		if err.Error() == "rate limit exceeded: please wait before sending another message" {
 			c.JSON(http.StatusTooManyRequests, gin.H{"error": err.Error()})

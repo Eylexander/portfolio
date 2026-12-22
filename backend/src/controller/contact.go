@@ -10,11 +10,15 @@ import (
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
-// SubmitContactMessage processes a new contact message with rate limiting.
+// SubmitContactMessage processes a new contact message with captcha and rate limiting.
 func (c *Controller) SubmitContactMessage(ctx context.Context, msg *models.ContactMessage) error {
 	// Spam protection: if honeypot field is filled, silently ignore
 	if msg.Honeypot != "" {
 		return nil
+	}
+
+	if err := c.captcha.verify(msg.Captcha); err != nil {
+		return err
 	}
 
 	const minTimeBetweenMessages = 5 * time.Minute

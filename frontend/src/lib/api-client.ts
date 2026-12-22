@@ -6,6 +6,9 @@ import { AboutData, Article, ContactMessage, LoginResponse, Settings } from '@/t
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || '';
 
+// Fetched by the captcha widget itself, not through the client below.
+export const CONTACT_CHALLENGE_URL = `${API_URL}/api/v1/contact/challenge`;
+
 // Set by the auth store; keeps this module free of a store import (no cycle).
 let onUnauthorized = () => {};
 export const setUnauthorizedHandler = (fn: () => void) => {
@@ -114,7 +117,7 @@ class ApiClient {
 	}
 
 	// Contact
-	async sendContactMessage(data: { name: string; email: string; subject: string; message: string; website?: string }): Promise<void> {
+	async sendContactMessage(data: { name: string; email: string; subject: string; message: string; website?: string; captcha: string }): Promise<void> {
 		await this.client.post('/contact', data);
 	}
 

@@ -56,6 +56,7 @@ func (s *Server) registerRoutes() {
 		v1.GET("/about", s.api.GetAboutData)
 
 		// Contact
+		v1.GET("/contact/challenge", s.api.GetContactChallenge)
 		v1.POST("/contact", s.api.SubmitContact)
 
 		// Translate status (public)

@@ -30,6 +30,7 @@
     "submit": "Envoyer",
     "sending": "Envoi…",
     "success": "Message envoyé !",
+    "captcha_failed": "La vérification anti-robot a échoué. Veuillez réessayer l'envoi.",
     "placeholder_name": "Jean Dupont",
     "placeholder_email": "jean@example.com",
     "placeholder_subject": "Demande de projet",

@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@plausible-analytics/tracker": "^0.4.6",
+    "altcha": "^3.9.1",
     "axios": "^1.20.0",
     "date-fns": "^3.6.0",
     "framer-motion": "^12.43.0",

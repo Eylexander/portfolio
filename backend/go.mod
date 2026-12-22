@@ -5,6 +5,7 @@ go 1.26.0
 replace eylexander/portfolio/backend/src/api => ./src/api
 
 require (
+	github.com/altcha-org/altcha-lib-go/v2 v2.5.0
 	github.com/gin-gonic/gin v1.12.0
 	github.com/golang-jwt/jwt/v5 v5.3.1
 	github.com/joho/godotenv v1.5.1

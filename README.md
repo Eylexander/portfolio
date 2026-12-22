@@ -16,7 +16,7 @@ My personal portfolio website and blog. Contains a Next.js frontend and a Go bac
 - **Admin Panel**: Backend interface to write/edit markdown articles, trigger database backups, and manage website settings.
 - **Articles & Projects**: Markdown-supported articles with math rendering (KaTeX) and syntax highlighting.
 - **Internationalization (i18n)**: English and French translation routing (`next-intl`), with an Ollama backend integration to auto-translate content between locales.
-- **Contact & Notifications**: Contact form integrated with Gotify for instant push notifications to my devices.
+- **Contact & Notifications**: Contact form protected by a self-hosted ALTCHA captcha and integrated with Gotify for instant push notifications to my devices.
 
 ## Tech Stack
 - **Frontend**: Next.js 15, TypeScript, TailwindCSS, Framer Motion, Zustand
