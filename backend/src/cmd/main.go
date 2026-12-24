@@ -17,6 +17,11 @@ func main() {
 		log.Println("No .env file found, using system environment variables")
 	}
 
+	// This key signs admin logins, so there is no default: anyone could read it in this repo.
+	if len(os.Getenv("JWT_SECRET")) < 32 {
+		log.Fatal("JWT_SECRET must be set to at least 32 characters, for example with: openssl rand -hex 32")
+	}
+
 	mongoURI := os.Getenv("MONGODB_URI")
 	if mongoURI == "" {
 		mongoURI = "mongodb://localhost:27017"

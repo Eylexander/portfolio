@@ -25,10 +25,7 @@ func (c *Controller) Login(ctx context.Context, username, password string) (stri
 	}
 
 	// Generate JWT
-	secret := os.Getenv("JWT_SECRET")
-	if secret == "" {
-		secret = "default-secret-change-me"
-	}
+	secret := os.Getenv("JWT_SECRET") // main.go refuses to start without it
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"username": user.Username,

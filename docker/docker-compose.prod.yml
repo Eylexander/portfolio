@@ -38,14 +38,13 @@ services:
     restart: always
     environment:
       - MONGODB_URI=${MONGODB_URI:-mongodb://portfolio_mongo:27017/portfolio}
-      - JWT_SECRET=${JWT_SECRET:-your_jwt_secret}
+      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in .env}
       - ADMIN_USERNAME=${ADMIN_USERNAME:-admin}
       - ADMIN_PASSWORD=${ADMIN_PASSWORD:-admin}
       - GOTIFY_URL=${GOTIFY_URL}
       - GOTIFY_TOKEN=${GOTIFY_TOKEN}
       - OLLAMA_URL=${OLLAMA_URL}
       - OLLAMA_MODEL=${OLLAMA_MODEL}
-      - JWT_TOKEN={JWT_TOKEN}
       - SMTP_HOST=${SMTP_HOST}
       - SMTP_PORT=${SMTP_PORT}
       - SMTP_USERNAME=${SMTP_USERNAME}

@@ -38,11 +38,7 @@ func AuthMiddleware() gin.HandlerFunc {
 			if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 				return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
 			}
-			secret := os.Getenv("JWT_SECRET")
-			if secret == "" {
-				secret = "default-secret-change-me" // Fallback (should be in .env)
-			}
-			return []byte(secret), nil
+			return []byte(os.Getenv("JWT_SECRET")), nil // main.go refuses to start without it
 		})
 
 		// Check if token is valid and not expired
@@ -79,11 +75,7 @@ func OptionalAuthMiddleware() gin.HandlerFunc {
 			if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 				return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
 			}
-			secret := os.Getenv("JWT_SECRET")
-			if secret == "" {
-				secret = "default-secret-change-me" // Fallback (should be in .env)
-			}
-			return []byte(secret), nil
+			return []byte(os.Getenv("JWT_SECRET")), nil // main.go refuses to start without it
 		})
 
 		if err == nil && token.Valid {
