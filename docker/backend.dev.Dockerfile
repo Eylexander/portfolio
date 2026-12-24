@@ -4,7 +4,7 @@
 # build-env #
 #############
 
-FROM cosmtrek/air:v1.64.5
+FROM cosmtrek/air:v1.67.7
 
 ENV MONGODB_URI=mongodb://database:27017/portfolio
 # air image ships Go 1.25; go.mod needs 1.26. ponytail: drop once air's image catches up.
