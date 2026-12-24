@@ -1,8 +1,8 @@
 name: Build & Push Docker Images
 
-# Rebuilds run one at a time, so an older one can't overwrite a newer "latest".
+# One publish at a time, so an older one can't overwrite a newer "latest".
 concurrency:
-  group: docker-publish-${{ github.event_name == 'push' && github.sha || 'rebuild' }}
+  group: docker-publish
   cancel-in-progress: false
 
 on:
