@@ -1,5 +1,10 @@
 name: Build & Push Docker Images
 
+# One publish at a time, so an older one can't overwrite a newer "latest".
+concurrency:
+  group: docker-publish
+  cancel-in-progress: false
+
 on:
   push:
     branches: [main]
