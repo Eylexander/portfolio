@@ -14,9 +14,19 @@ on:
       - "docker/backend.Dockerfile"
       - "docker/frontend.Dockerfile"
       - ".github/workflows/docker-publish.yml"
+  # Manual runs rebuild without the cache, which picks up system package fixes.
   workflow_dispatch:
+  # Weekly rebuild, off for now. Uncomment to turn it on.
+  # schedule:
+  #   - cron: "17 4 * * 1"
+
+permissions:
+  contents: read
 
 jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
   changes:
     runs-on: ubuntu-latest
     outputs:
@@ -36,8 +46,8 @@ jobs:
               - 'docker/frontend.Dockerfile'
 
   backend:
-    needs: changes
-    if: needs.changes.outputs.backend == 'true' || github.event_name == 'workflow_dispatch'
+    needs: [ci, changes]
+    if: needs.changes.outputs.backend == 'true' || github.event_name != 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -57,6 +67,7 @@ jobs:
           context: ./backend
           file: ./docker/backend.Dockerfile
           push: true
+          no-cache: ${{ github.event_name != 'push' }}
           tags: |
             eylexander/portfolio-backend:latest
             eylexander/portfolio-backend:${{ github.sha }}
@@ -64,8 +75,8 @@ jobs:
           cache-to: type=gha,mode=max,scope=backend
 
   frontend:
-    needs: changes
-    if: needs.changes.outputs.frontend == 'true' || github.event_name == 'workflow_dispatch'
+    needs: [ci, changes]
+    if: needs.changes.outputs.frontend == 'true' || github.event_name != 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -85,6 +96,7 @@ jobs:
           context: ./frontend
           file: ./docker/frontend.Dockerfile
           push: true
+          no-cache: ${{ github.event_name != 'push' }}
           tags: |
             eylexander/portfolio-frontend:latest
             eylexander/portfolio-frontend:${{ github.sha }}
