@@ -1,5 +1,10 @@
 name: Build & Push Docker Images
 
+# One publish at a time, so an older one can't overwrite a newer "latest".
+concurrency:
+  group: docker-publish
+  cancel-in-progress: false
+
 on:
   push:
     branches: [main]
@@ -9,17 +14,27 @@ on:
       - "docker/backend.Dockerfile"
       - "docker/frontend.Dockerfile"
       - ".github/workflows/docker-publish.yml"
+  # Manual runs rebuild without the cache, which picks up system package fixes.
   workflow_dispatch:
+  # Weekly rebuild, off for now. Uncomment to turn it on.
+  # schedule:
+  #   - cron: "17 4 * * 1"
+
+permissions:
+  contents: read
 
 jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
   changes:
     runs-on: ubuntu-latest
     outputs:
       backend: ${{ steps.filter.outputs.backend }}
       frontend: ${{ steps.filter.outputs.frontend }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: dorny/paths-filter@v3
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
         id: filter
         with:
           filters: |
@@ -31,27 +46,28 @@ jobs:
               - 'docker/frontend.Dockerfile'
 
   backend:
-    needs: changes
-    if: needs.changes.outputs.backend == 'true' || github.event_name == 'workflow_dispatch'
+    needs: [ci, changes]
+    if: needs.changes.outputs.backend == 'true' || github.event_name != 'push'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Log in to Docker Hub
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build & push backend image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: ./backend
           file: ./docker/backend.Dockerfile
           push: true
+          no-cache: ${{ github.event_name != 'push' }}
           tags: |
             eylexander/portfolio-backend:latest
             eylexander/portfolio-backend:${{ github.sha }}
@@ -59,27 +75,28 @@ jobs:
           cache-to: type=gha,mode=max,scope=backend
 
   frontend:
-    needs: changes
-    if: needs.changes.outputs.frontend == 'true' || github.event_name == 'workflow_dispatch'
+    needs: [ci, changes]
+    if: needs.changes.outputs.frontend == 'true' || github.event_name != 'push'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Log in to Docker Hub
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build & push frontend image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: ./frontend
           file: ./docker/frontend.Dockerfile
           push: true
+          no-cache: ${{ github.event_name != 'push' }}
           tags: |
             eylexander/portfolio-frontend:latest
             eylexander/portfolio-frontend:${{ github.sha }}
