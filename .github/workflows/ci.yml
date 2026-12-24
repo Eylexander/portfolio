@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  pull_request:
+  # main is covered by docker-publish.yml, which runs this workflow before publishing.
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  # Only runs of the same pull request cancel each other, never a publish.
+  group: ci-${{ github.workflow }}-${{ github.head_ref || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      - name: Check formatting
+        run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test -race ./...
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npx --no-install tsc --noEmit
+
+  # Pull requests only: docker-publish.yml builds the images itself.
+  images:
+    name: Image (${{ matrix.app }})
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build without pushing
+        uses: docker/build-push-action@v7
+        with:
+          context: ./${{ matrix.app }}
+          file: ./docker/${{ matrix.app }}.Dockerfile
+          push: false
+          cache-from: type=gha,scope=${{ matrix.app }}
