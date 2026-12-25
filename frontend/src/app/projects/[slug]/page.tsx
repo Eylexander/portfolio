@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import MarkdownRenderer from "@/components/MarkdownRenderer";
+import ZoomImage from "@/components/ZoomImage";
 import { getArticle, hasToken } from "@/lib/server-api";
 import { MotionArticle } from "@/components/Motion";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -47,22 +48,18 @@ export default async function ArticlePage({ params }: Props) {
         <div className="max-w-2xl mx-auto">
           {/* Cover */}
           {article.cover_image && (
-            <a
-              href={article.cover_image}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group block w-full h-56 md:h-80 overflow-hidden rounded-xl mb-10 
+            <div
+              className="w-full h-56 md:h-80 overflow-hidden rounded-xl mb-10 
                border border-border/50 bg-secondary/30 
                shadow-sm hover:shadow-md hover:border-primary/20 
-               transition-all duration-300 cursor-pointer relative"
+               transition-all duration-300"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <ZoomImage
                 src={article.cover_image}
                 alt={title}
-                className="w-full h-full object-contain"
+                className="w-full h-full object-contain focus-visible:-outline-offset-2"
               />
-            </a>
+            </div>
           )}
 
           {/* Header */}

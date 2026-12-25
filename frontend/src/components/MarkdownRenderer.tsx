@@ -5,14 +5,28 @@ import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
 import "katex/dist/katex.min.css";
 import React from "react";
+import type { Root, RootContent } from "hast";
 import CopyButton from "./CopyButton";
+import ZoomImage from "./ZoomImage";
 
 interface MarkdownRendererProps {
   content: string;
 }
 
 const remarkPlugins = [remarkMath];
-const rehypePlugins = [rehypeRaw, rehypeSlug, rehypeKatex];
+const rehypePlugins = [rehypeRaw, markLinkedImages, rehypeSlug, rehypeKatex];
+
+// An image inside a link keeps opening that link instead of zooming.
+function markLinkedImages() {
+  const walk = (node: Root | RootContent, inLink: boolean) => {
+    if (node.type === "element" && node.tagName === "img" && inLink) node.properties.dataLinked = true;
+    if ("children" in node) {
+      const linked = inLink || (node.type === "element" && node.tagName === "a");
+      node.children.forEach((child) => walk(child, linked));
+    }
+  };
+  return (tree: Root) => walk(tree, false);
+}
 
 const components: Components = {
   pre({ children, ...props }) {
@@ -40,6 +54,10 @@ const components: Components = {
         {String(children)}
       </code>
     );
+  },
+  img({ node, ...props }) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return node?.properties.dataLinked ? <img {...props} alt={props.alt ?? ""} /> : <ZoomImage {...props} />;
   },
   a({ children, href, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
     return (

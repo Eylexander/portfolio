@@ -85,6 +85,11 @@ html {
     scroll-behavior: smooth;
   }
 
+  /* No page scrolling behind a full-screen image */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
   body {
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "rlig" 1, "calt" 1;

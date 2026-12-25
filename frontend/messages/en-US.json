@@ -22,7 +22,9 @@
     "notFound": "Project not found",
     "hidden": "Hidden",
     "edit": "Edit",
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "enlarge": "Enlarge image",
+    "close": "Close"
   },
   "About": {
     "edit": "Edit Page",
