@@ -22,7 +22,9 @@
     "notFound": "Projet introuvable",
     "hidden": "Masqué",
     "edit": "Modifier",
-    "rights": "Tous droits réservés."
+    "rights": "Tous droits réservés.",
+    "enlarge": "Agrandir l'image",
+    "close": "Fermer"
   },
   "About": {
     "edit": "Modifier la page",

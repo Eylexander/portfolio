@@ -3,7 +3,8 @@
 import { motion } from "framer-motion";
 import { useRef, useState } from "react";
 import apiClient from "@/lib/api-client";
-import { Github, AtSign, Mail, Twitter } from "lucide-react";
+import { AtSign, Mail } from "lucide-react";
+import { Github, Twitter } from "@/components/BrandIcons";
 import toast from "react-hot-toast";
 import { useTranslations } from "next-intl";
 import Captcha, { type CaptchaElement } from "@/components/Captcha";
