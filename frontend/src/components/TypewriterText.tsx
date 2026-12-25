@@ -26,7 +26,13 @@ export default function TypewriterText({
     if (words.length === 0) return;
     const current = words[index % words.length];
 
-    if (waiting) return;
+    if (waiting) {
+      const timeout = setTimeout(() => {
+        setWaiting(false);
+        setIsDeleting(true);
+      }, pause);
+      return () => clearTimeout(timeout);
+    }
 
     const timeout = setTimeout(
       () => {
@@ -35,10 +41,6 @@ export default function TypewriterText({
           setText(next);
           if (next === current) {
             setWaiting(true);
-            setTimeout(() => {
-              setWaiting(false);
-              setIsDeleting(true);
-            }, pause);
           }
         } else {
           const next = current.slice(0, text.length - 1);

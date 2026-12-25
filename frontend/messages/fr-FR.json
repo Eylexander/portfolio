@@ -17,7 +17,23 @@
     "noProjects": "Aucun projet à afficher pour le moment.",
     "addProject": "Ajouter un projet",
     "featured": "En vedette",
-    "moreProjects": "Plus de projets"
+    "moreProjects": "Plus de projets",
+    "untitled": "Sans titre",
+    "notFound": "Projet introuvable",
+    "hidden": "Masqué",
+    "edit": "Modifier",
+    "rights": "Tous droits réservés."
+  },
+  "About": {
+    "edit": "Modifier la page",
+    "experience": "Expérience",
+    "associative": "Expérience associative",
+    "education": "Formation",
+    "stack": "Stack & Outils"
+  },
+  "Error": {
+    "title": "Une erreur est survenue.",
+    "retry": "Réessayer"
   },
   "Contact": {
     "header": "contact",

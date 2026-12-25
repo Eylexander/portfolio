@@ -20,6 +20,9 @@ export interface Article {
   external_link?: string;
 }
 
+/** An article as listed: without its content. */
+export type ArticleSummary = Omit<Article, "content">;
+
 export interface LoginResponse {
   token: string;
 }

@@ -11,6 +11,7 @@ services:
     environment:
       - NODE_ENV=development
       - NEXT_PUBLIC_API_URL=http://localhost:8000
+      - API_INTERNAL_URL=http://backend:8000
       - SITE_URL=https://eylexander.fr
       - PLAUSIBLE_ENDPOINT=https://plausible.eylexander.fr/api/event
     ports:

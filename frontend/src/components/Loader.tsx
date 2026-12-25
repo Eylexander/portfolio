@@ -1,7 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
-
 interface LoaderProps {
   size?: "sm" | "md" | "lg";
   className?: string;
@@ -32,26 +30,11 @@ export default function Loader({ size = "md", className = "", wrapperClassName =
   return (
     <div className={`flex items-center justify-center ${wrapper} ${wrapperClassName}`}>
       <div className={`relative flex items-center justify-center ${className}`}>
-        <motion.span
-          className={`absolute rounded-full border-border border-t-primary ${outer}`}
-          animate={{ rotate: 360 }}
-          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-        />
-        <motion.span
-          className={`absolute rounded-full border-border border-b-primary ${inner}`}
-          animate={{ rotate: -360 }}
-          transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
+        <span className={`absolute rounded-full border-border border-t-primary animate-spin ${outer}`} />
+        <span
+          className={`absolute rounded-full border-border border-b-primary animate-[spin_1.5s_linear_infinite_reverse] ${inner}`}
         />
       </div>
-    </div>
-  );
-}
-
-/** Full-screen loading state */
-export function PageLoader() {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-background/80 backdrop-blur-sm fixed inset-0 z-50">
-      <Loader size="lg" />
     </div>
   );
 }
