@@ -1,62 +1,44 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import { Article } from "@/types";
-import { useParams } from "next/navigation";
-import { format } from "date-fns";
-import { enUS, fr } from "date-fns/locale";
+import { Metadata } from "next";
+import { notFound } from "next/navigation";
 import MarkdownRenderer from "@/components/MarkdownRenderer";
-import apiClient from "@/lib/api-client";
-import { PageLoader } from "@/components/Loader";
-import { motion } from "framer-motion";
-import { useLocale, useTranslations } from "next-intl";
-import { useAuthStore } from "@/store/authStore";
+import { getArticle, hasToken } from "@/lib/server-api";
+import { MotionArticle } from "@/components/Motion";
+import { getLocale, getTranslations } from "next-intl/server";
+import { Locale } from "@/i18n";
 import Link from "next/link";
 import { Edit2, ExternalLink } from "lucide-react";
 
-export default function ArticlePage() {
-  const { slug } = useParams();
-  const [article, setArticle] = useState<Article | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState("");
-  const locale = useLocale() as "en-US" | "fr-FR";
-  const t = useTranslations("Projects");
-  const dateFnsLocale = locale === "fr-FR" ? fr : enUS;
-  const { isAuthenticated } = useAuthStore();
+type Props = { params: Promise<{ slug: string }> };
 
-  useEffect(() => {
-    if (!slug) return;
-    const fetchArticle = async () => {
-      try {
-        const data = await apiClient.getArticle(slug as string);
-        setArticle(data);
-      } catch {
-        setError("Project not found");
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchArticle();
-  }, [slug]);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const article = await getArticle((await params).slug);
+  if (!article) return {};
 
-  if (isLoading) return (
-    <div className="min-h-screen">
-      
-      <PageLoader />
-    </div>
-  );
+  const locale = (await getLocale()) as Locale;
+  const title = article.title?.[locale] || article.title?.["en-US"];
+  const description = article.snippet?.[locale] || article.snippet?.["en-US"];
+  return {
+    title,
+    description,
+    openGraph: { type: "article", title, description, images: article.cover_image || undefined },
+  };
+}
 
-  if (error || !article) return (
-    <div className="min-h-screen">
-      
-      <div className="min-h-screen flex items-center justify-center text-muted-foreground text-sm">{error || "Not found"}</div>
-    </div>
-  );
+export default async function ArticlePage({ params }: Props) {
+  const article = await getArticle((await params).slug);
+  if (!article) notFound();
+
+  const locale = (await getLocale()) as Locale;
+  const t = await getTranslations("Projects");
+  const isAdmin = await hasToken();
+  // Dates are stored as midnight UTC on the 1st: any other zone could show the wrong month.
+  const dateFormat = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" });
+  const title = article.title?.[locale] || article.title?.["en-US"] || t("untitled");
 
   return (
     <div className="min-h-screen relative overflow-hidden">
 
-      <motion.article
+      <MotionArticle
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
@@ -77,9 +59,8 @@ export default function ArticlePage() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={article.cover_image}
-                alt={article.title?.[locale] || article.title?.["en-US"] || "Untitled"}
+                alt={title}
                 className="w-full h-full object-contain"
-                loading="lazy"
               />
             </a>
           )}
@@ -101,24 +82,24 @@ export default function ArticlePage() {
                   </div>
                 )}
                 <h1 className="text-4xl md:text-5xl font-black text-foreground leading-tight tracking-tight break-words">
-                  {article.title?.[locale] || article.title?.["en-US"] || "Untitled"}
+                  {title}
                 </h1>
               </div>
-              {isAuthenticated && (
+              {isAdmin && (
                 <Link
                   href={`/admin/articles/${article.id}`}
                   className="shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-primary/10 text-primary hover:bg-primary/20 rounded-lg transition-colors w-fit"
                 >
                   <Edit2 size={14} />
-                  Edit
+                  {t("edit")}
                 </Link>
               )}
             </div>
             <div className="flex items-center gap-4 flex-wrap">
               <time className="text-sm text-muted-foreground">
-                {format(new Date(article.project_date || article.created_at), "MMMM yyyy", { locale: dateFnsLocale })}
+                {dateFormat.format(new Date(article.project_date || article.created_at))}
                 {article.project_end_date && (
-                  <> &ndash; {format(new Date(article.project_end_date), "MMMM yyyy", { locale: dateFnsLocale })}</>
+                  <> &ndash; {dateFormat.format(new Date(article.project_end_date))}</>
                 )}
               </time>
               {article.external_link && (
@@ -151,11 +132,11 @@ export default function ArticlePage() {
           {/* Legal Footer */}
           <div className="mt-20 pt-8 border-t border-border text-center">
             <p className="text-xs text-muted-foreground">
-              &copy; {new Date().getFullYear()} eylexander. All rights reserved.
+              &copy; {new Date().getFullYear()} eylexander. {t("rights")}
             </p>
           </div>
         </div>
-      </motion.article>
+      </MotionArticle>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import Loader from "@/components/Loader";
 import apiClient from "@/lib/api-client";
@@ -17,15 +18,15 @@ const TABS = [
   { id: "settings", label: "Settings" },
 ] as const;
 
-type TabId = (typeof TABS)[number]["id"];
-
 export default function AdminDashboard() {
   const [articles, setArticles] = useState<Article[]>([]);
   const [uploads, setUploads] = useState<string[]>([]);
   const [messages, setMessages] = useState<ContactMessage[]>([]);
   const [ollamaModel, setOllamaModel] = useState("");
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<TabId>("projects");
+  // In the URL so a refresh keeps the tab
+  const tabParam = useSearchParams().get("tab");
+  const activeTab = TABS.find(({ id }) => id === tabParam)?.id ?? "projects";
 
   const fetchData = async () => {
     try {
@@ -69,7 +70,7 @@ export default function AdminDashboard() {
           {TABS.map(({ id, label }) => (
             <button
               key={id}
-              onClick={() => setActiveTab(id)}
+              onClick={() => window.history.replaceState(null, "", `?tab=${id}`)}
               className={`px-4 py-2 text-sm font-medium transition-colors border-b-2 ${activeTab === id
                 ? "border-primary text-primary"
                 : "border-transparent text-muted-foreground hover:text-foreground"

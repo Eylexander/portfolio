@@ -44,6 +44,8 @@ ENV NODE_ENV=production
 ENV PORT=3000
 # API is empty because in prod there is only one endpoint with the proxy
 ENV NEXT_PUBLIC_API_URL=
+# Used by server-rendered pages, which reach the API directly (same name as in nginx.conf)
+ENV API_INTERNAL_URL=http://portfolio_backend:8000
 
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs

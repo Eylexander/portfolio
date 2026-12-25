@@ -24,11 +24,13 @@ func (ds *MongoDatastore) CreateArticle(ctx context.Context, article *models.Art
 
 func (ds *MongoDatastore) GetArticles(ctx context.Context, onlyVisible bool) ([]*models.Article, error) {
 	filter := bson.M{}
+	opts := options.Find().SetSort(bson.D{{Key: "project_date", Value: -1}, {Key: "created_at", Value: -1}})
 	if onlyVisible {
 		filter["is_visible"] = true
+		// Only the public list may drop content: admin edits and backups save these articles back.
+		opts.SetProjection(bson.M{"content": 0})
 	}
 
-	opts := options.Find().SetSort(bson.D{{Key: "project_date", Value: -1}, {Key: "created_at", Value: -1}})
 	cursor, err := ds.db.Collection("articles").Find(ctx, filter, opts)
 	if err != nil {
 		return nil, err

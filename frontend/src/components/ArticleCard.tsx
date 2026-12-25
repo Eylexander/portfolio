@@ -1,16 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Article } from "@/types";
+import { ArticleSummary } from "@/types";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { format } from "date-fns";
-import { enUS, fr } from "date-fns/locale";
 import { EyeOff } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 interface ArticleCardProps {
-  article: Article;
+  article: ArticleSummary;
   isAdmin?: boolean;
   featured?: boolean;
   hero?: boolean;
@@ -18,9 +16,10 @@ interface ArticleCardProps {
 
 export default function ArticleCard({ article, featured = false, hero = false }: ArticleCardProps) {
   const locale = useLocale() as "en-US" | "fr-FR";
-  const dateFnsLocale = locale === "fr-FR" ? fr : enUS;
+  // UTC: matches how dates are stored, and keeps server and browser output identical
+  const dateFormat = new Intl.DateTimeFormat(locale, { month: "short", year: "numeric", timeZone: "UTC" });
   const t = useTranslations("Projects");
-  const title = article.title?.[locale] || article.title?.["en-US"] || "Untitled";
+  const title = article.title?.[locale] || article.title?.["en-US"] || t("untitled");
   const snippet = article.snippet?.[locale] || article.snippet?.["en-US"] || "";
   const [isImageLoaded, setIsImageLoaded] = useState(false);
 
@@ -50,7 +49,11 @@ export default function ArticleCard({ article, featured = false, hero = false }:
             )}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
+              loading={hero ? undefined : "lazy"} // must precede src, or some browsers start an eager load
+              decoding={hero ? undefined : "async"}
               src={article.cover_image}
+              // Server-rendered images can finish loading before React attaches onLoad
+              ref={(img) => { if (img?.complete && img.naturalWidth > 0) setIsImageLoaded(true); }}
               alt={title}
               onLoad={() => setIsImageLoaded(true)}
               className={`w-full h-full object-contain transition-all duration-500 will-change-transform group-hover:scale-105 relative z-10 ${
@@ -96,14 +99,14 @@ export default function ArticleCard({ article, featured = false, hero = false }:
           {/* Footer */}
           <div className="flex items-center justify-between pt-3 mt-auto">
             <time className="text-xs text-muted-foreground/70">
-              {format(new Date(article.project_date || article.created_at), "MMM yyyy", { locale: dateFnsLocale })}
+              {dateFormat.format(new Date(article.project_date || article.created_at))}
               {article.project_end_date && (
-                <> &ndash; {format(new Date(article.project_end_date), "MMM yyyy", { locale: dateFnsLocale })}</>
+                <> &ndash; {dateFormat.format(new Date(article.project_end_date))}</>
               )}
             </time>
             {!article.is_visible && (
               <span className="flex items-center gap-1 text-[11px] text-muted-foreground/60 font-medium">
-                <EyeOff size={11} /> Hidden
+                <EyeOff size={11} /> {t("hidden")}
               </span>
             )}
           </div>

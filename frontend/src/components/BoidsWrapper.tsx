@@ -21,6 +21,7 @@ export default function BoidsWrapper() {
 
   return (
     <BoidsBackground
+      paused={!!isProjectSlug}
       className={`transition-all duration-700 ease-in-out ${backgroundClass}`}
     />
   );
