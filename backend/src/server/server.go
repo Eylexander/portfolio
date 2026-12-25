@@ -30,7 +30,7 @@ func NewServer(ds datastore.DataStore) *Server {
 		ctrl:   ctrl,
 	}
 
-	s.router.Static("/api/v1/uploads", "./uploads")
+	s.router.Group("/api/v1", UploadCacheMiddleware()).Static("/uploads", "./uploads")
 
 	s.registerRoutes()
 

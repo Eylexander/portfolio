@@ -10,8 +10,31 @@ interface Boid {
   isPrimary: boolean; // Added to track color
 }
 
-export default function BoidsBackground({ className = "" }: { className?: string }) {
+const SPRITE_SIZE = 40; // fits the boid plus its widest glow
+
+function createSprite(color: string, shadowBlur = 0, shadowColor = "transparent") {
+  const sprite = document.createElement("canvas");
+  // Twice the drawn size, so edges stay sharp once rotated
+  sprite.width = sprite.height = SPRITE_SIZE * 2;
+  const ctx = sprite.getContext("2d");
+  if (!ctx) return sprite;
+
+  ctx.setTransform(2, 0, 0, 2, SPRITE_SIZE, SPRITE_SIZE);
+  ctx.beginPath();
+  ctx.moveTo(8, 0);
+  ctx.lineTo(-4, -4);
+  ctx.lineTo(-4, 4);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.shadowBlur = shadowBlur * 2; // not affected by the transform
+  ctx.shadowColor = shadowColor;
+  ctx.fill();
+  return sprite;
+}
+
+export default function BoidsBackground({ className = "", paused = false }: { className?: string; paused?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const loopRef = useRef({ start() {}, stop() {} });
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -19,7 +42,7 @@ export default function BoidsBackground({ className = "" }: { className?: string
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let animationFrameId: number;
+    let animationFrameId = 0;
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
@@ -30,8 +53,17 @@ export default function BoidsBackground({ className = "" }: { className?: string
     const speedLimit = 3.2;
     const minSpeed = 1.2;
 
-    const primaryHSL_light = "262, 52%, 54%";
-    const primaryHSL_dark = "262, 55%, 65%";
+    const sprites = {
+      light: {
+        primary: createSprite("hsl(262, 52%, 54%)", 2, "hsla(262, 52%, 54%, 0.6)"),
+        normal: createSprite("rgb(60, 40, 80)"),
+      },
+      dark: {
+        primary: createSprite("hsl(262, 55%, 65%)", 8, "hsla(262, 55%, 65%, 0.6)"),
+        normal: createSprite("rgb(220, 225, 235)", 4, "rgba(160, 180, 240, 0.3)"),
+      },
+    };
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     for (let i = 0; i < numBoids; i++) {
       const angle = Math.random() * Math.PI * 2;
@@ -51,7 +83,15 @@ export default function BoidsBackground({ className = "" }: { className?: string
     const handleResize = () => {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
+      redrawStatic();
     };
+
+    // Without the loop, nothing else repaints after a resize or theme change
+    const redrawStatic = () => {
+      if (reducedMotion.matches) start();
+    };
+    const themeObserver = new MutationObserver(redrawStatic);
+    themeObserver.observe(document.documentElement, { attributeFilter: ["class"] });
 
     const handleMouseMove = (e: MouseEvent) => {
       mouse.x = e.clientX;
@@ -76,44 +116,23 @@ export default function BoidsBackground({ className = "" }: { className?: string
     window.addEventListener("touchend", handleTouchEnd);
     window.addEventListener("touchcancel", handleTouchEnd);
 
-    function drawBoid(boid: Boid) {
+    function drawBoid(boid: Boid, isDark: boolean) {
       if (!ctx) return;
 
-      const angle = Math.atan2(boid.vy, boid.vx);
-      const size = 4;
-
-      ctx.save();
-      ctx.translate(boid.x, boid.y);
-      ctx.rotate(angle);
-
-      ctx.beginPath();
-      ctx.moveTo(size * 2, 0);
-      ctx.lineTo(-size, -size);
-      ctx.lineTo(-size, size);
-      ctx.closePath();
-
-      const isDark = document.documentElement.classList.contains("dark");
-      const primaryHSL = isDark ? primaryHSL_dark : primaryHSL_light;
       const speed = Math.sqrt(boid.vx ** 2 + boid.vy ** 2);
       const opacity = Math.min(speed / speedLimit, 1) * 0.5 + 0.2;
+      const cos = boid.vx / speed;
+      const sin = boid.vy / speed;
 
-      // Color Logic
+      ctx.setTransform(cos, sin, -sin, cos, boid.x, boid.y);
+      ctx.globalAlpha = opacity * (isDark ? 0.8 : 1.4);
       if (boid.isPrimary) {
-        // Use your brand purple
-        ctx.fillStyle = `hsla(${primaryHSL}, ${opacity + 0.2})`;
-        ctx.shadowBlur = isDark ? 8 : 2;
-        ctx.shadowColor = `hsla(${primaryHSL}, 0.6)`;
-      } else {
-        // Default grayscale/muted logic
-        ctx.fillStyle = isDark
-          ? `rgba(220, 225, 235, ${opacity * 0.8})` // Cool icy white/blue
-          : `rgba(60, 40, 80, ${opacity * 1.4})`;
-        ctx.shadowBlur = isDark ? 4 : 0;
-        ctx.shadowColor = isDark ? "rgba(160, 180, 240, 0.3)" : "transparent";
+        // The sprite's opaque shape hides the glow behind it, so add that tint back
+        const alpha = opacity + 0.2;
+        ctx.globalAlpha = alpha + alpha * (1 - alpha) * (isDark ? 0.2 : 0.5);
       }
-
-      ctx.fill();
-      ctx.restore();
+      const { primary, normal } = isDark ? sprites.dark : sprites.light;
+      ctx.drawImage(boid.isPrimary ? primary : normal, -SPRITE_SIZE / 2, -SPRITE_SIZE / 2, SPRITE_SIZE, SPRITE_SIZE);
     }
 
     let lastTime = performance.now();
@@ -127,6 +146,8 @@ export default function BoidsBackground({ className = "" }: { className?: string
       // Base simulation on ~60 FPS (16.66ms per frame) to normalize speed across screens
       const dtFactor = Math.min(deltaTime, 50) / 16.666;
 
+      const isDark = document.documentElement.classList.contains("dark");
+      ctx.resetTransform();
       ctx.clearRect(0, 0, width, height);
 
       for (const boid of boids) {
@@ -138,14 +159,16 @@ export default function BoidsBackground({ className = "" }: { className?: string
           if (other === boid) continue;
 
           let dx = other.x - boid.x;
-          let dy = other.y - boid.y;
           if (dx > width / 2) dx -= width;
           if (dx < -width / 2) dx += width;
+          if (dx * dx >= visualRange * visualRange) continue;
+
+          let dy = other.y - boid.y;
           if (dy > height / 2) dy -= height;
           if (dy < -height / 2) dy += height;
 
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist >= visualRange) continue;
+          const distSq = dx * dx + dy * dy;
+          if (distSq >= visualRange * visualRange) continue;
 
           numNeighbors++;
           centerX += other.x;
@@ -153,7 +176,8 @@ export default function BoidsBackground({ className = "" }: { className?: string
           avgVX += other.vx;
           avgVY += other.vy;
 
-          if (dist < minDistance && dist > 0) {
+          if (distSq < minDistance * minDistance && distSq > 0) {
+            const dist = Math.sqrt(distSq);
             avoidX -= (dx / dist) * (minDistance - dist);
             avoidY -= (dy / dist) * (minDistance - dist);
           }
@@ -202,23 +226,40 @@ export default function BoidsBackground({ className = "" }: { className?: string
         if (boid.y < 0) boid.y += height;
         if (boid.y > height) boid.y -= height;
 
-        drawBoid(boid);
+        drawBoid(boid, isDark);
       }
 
-      animationFrameId = requestAnimationFrame(update);
+      if (!reducedMotion.matches) animationFrameId = requestAnimationFrame(update);
     }
 
-    update(performance.now());
+    const stop = () => cancelAnimationFrame(animationFrameId);
+    const start = () => {
+      stop();
+      lastTime = performance.now();
+      update(lastTime);
+    };
+    loopRef.current = { start, stop };
 
     return () => {
+      themeObserver.disconnect();
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("touchmove", handleTouchMove);
       window.removeEventListener("touchend", handleTouchEnd);
       window.removeEventListener("touchcancel", handleTouchEnd);
-      cancelAnimationFrame(animationFrameId);
+      stop();
     };
   }, []);
+
+  useEffect(() => {
+    if (!paused) {
+      loopRef.current.start();
+      return;
+    }
+    // Keep moving until BoidsWrapper's 700ms fade-out is over
+    const timeout = setTimeout(() => loopRef.current.stop(), 700);
+    return () => clearTimeout(timeout);
+  }, [paused]);
 
   return (
     <canvas

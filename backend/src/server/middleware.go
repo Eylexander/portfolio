@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"path"
 	"strings"
 
 	"github.com/gin-gonic/gin"
@@ -82,6 +83,18 @@ func OptionalAuthMiddleware() gin.HandlerFunc {
 			c.Set("username", claims.Username)
 		}
 
+		c.Next()
+	}
+}
+
+// UploadCacheMiddleware lets browsers keep uploaded files forever: their names are never reused.
+func UploadCacheMiddleware() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		// path.Clean keeps ".." inside uploads.
+		info, err := os.Stat("uploads" + path.Clean(c.Param("filepath")))
+		if err == nil && !info.IsDir() {
+			c.Header("Cache-Control", "public, max-age=31536000, immutable")
+		}
 		c.Next()
 	}
 }

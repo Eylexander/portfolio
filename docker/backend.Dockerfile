@@ -12,10 +12,13 @@ ENV MONGODB_URI=mongodb://database:27017/portfolio
 
 WORKDIR /go/src/
 
+COPY go.mod go.sum ./
+RUN go mod download
+
 COPY . .
 
 ## Build server
-RUN CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -o portfolio-server ./src/cmd/main.go
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o portfolio-server ./src/cmd/main.go
 
 ################
 # target image #
@@ -23,7 +26,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -o portfolio-server 
 
 FROM debian:bookworm-slim
 
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /opt/app

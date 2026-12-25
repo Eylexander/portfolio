@@ -15,6 +15,7 @@ type DataStore interface {
 
 	// Articles
 	CreateArticle(ctx context.Context, article *models.Article) error
+	// GetArticles leaves Content empty when onlyVisible is true.
 	GetArticles(ctx context.Context, onlyVisible bool) ([]*models.Article, error)
 	GetArticleBySlug(ctx context.Context, slug string) (*models.Article, error)
 	UpdateArticle(ctx context.Context, article *models.Article) error

@@ -31,15 +31,9 @@ export default function CustomCursor() {
     };
 
     const handleMouseOver = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      const isClickable =
-        window.getComputedStyle(target).cursor === "pointer" ||
-        target.tagName.toLowerCase() === "a" ||
-        target.tagName.toLowerCase() === "button" ||
-        target.closest("a") ||
-        target.closest("button");
-
-      setIsHovering(!!isClickable);
+      const target = e.target as Element;
+      // getComputedStyle forces a style recalculation, so it goes last
+      setIsHovering(!!target.closest("a, button") || window.getComputedStyle(target).cursor === "pointer");
     };
 
     const handleMouseDown = () => setIsClicking(true);

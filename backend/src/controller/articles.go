@@ -7,7 +7,7 @@ import (
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
-// GetArticles retrieves a list of articles. If visibleOnly is true, only public articles are returned.
+// GetArticles retrieves a list of articles. If visibleOnly is true, only public articles are returned, without their content.
 func (c *Controller) GetArticles(ctx context.Context, visibleOnly bool) ([]*models.Article, error) {
 	return c.ds.GetArticles(ctx, visibleOnly)
 }

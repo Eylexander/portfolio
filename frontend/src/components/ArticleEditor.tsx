@@ -2,7 +2,7 @@
 import AutoTranslateButton from "@/components/AutoTranslateButton";
 import { useOllama } from "@/hooks/useOllama";
 
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Article } from "@/types";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -16,6 +16,14 @@ const inputCls =
   "w-full px-3 py-2 text-sm rounded-lg border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-colors";
 const labelCls =
   "block text-xs font-semibold tracking-[0.15em] uppercase text-muted-foreground mb-1.5";
+
+function readDraft(key: string) {
+  try {
+    return JSON.parse(localStorage.getItem(key) || "null");
+  } catch {
+    return null;
+  }
+}
 
 interface ArticleEditorProps {
   initialData?: Article;
@@ -31,7 +39,7 @@ export default function ArticleEditor({
   const router = useRouter();
   const { isConfigured: isTranslateConfigured } = useOllama();
 
-  const [formData, setFormData] = useState({
+  const [initialForm] = useState({
     title: {
       "en-US": initialData?.title?.["en-US"] || "",
       "fr-FR": initialData?.title?.["fr-FR"] || "",
@@ -52,6 +60,25 @@ export default function ArticleEditor({
     project_end_date: initialData?.project_end_date ? initialData.project_end_date.substring(0, 7) : "",
     external_link: initialData?.external_link || "",
   });
+  const [formData, setFormData] = useState(initialForm);
+
+  // Unsaved edits are kept in this browser, so a closed tab or an expired login can't lose them
+  const draftKey = `article-draft-${initialData?.id ?? "new"}`;
+  const [draft, setDraft] = useState<{ savedAt: number; form: typeof initialForm } | null>(() => readDraft(draftKey));
+  const isDirty = formData !== initialForm;
+
+  useEffect(() => {
+    if (!isDirty) return;
+    try {
+      localStorage.setItem(draftKey, JSON.stringify({ savedAt: Date.now(), form: formData }));
+    } catch (err) {
+      console.error("Failed to keep a draft", err);
+    }
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [isDirty, formData, draftKey]);
+
   const [isSaving, setIsSaving] = useState(false);
   const [activeTab, setActiveTab] = useState<"en-US" | "fr-FR">("en-US");
   const [isSlugModified, setIsSlugModified] = useState(!!initialData?.slug);
@@ -135,6 +162,7 @@ export default function ArticleEditor({
         await apiClient.updateArticle(initialData.id, payload);
         toast.success("Project updated!");
       }
+      localStorage.removeItem(draftKey);
       router.push("/admin/dashboard");
       router.refresh();
     } catch (err: unknown) {
@@ -210,6 +238,38 @@ export default function ArticleEditor({
       e.target.value = "";
     }
   };
+
+  // Asked before editing starts: typing would overwrite the stored draft
+  if (draft) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center gap-4 p-4 text-sm text-center">
+        <p>You have unsaved changes from {new Date(draft.savedAt).toLocaleString()}.</p>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              localStorage.removeItem(draftKey);
+              setDraft(null);
+            }}
+            className="px-3 py-1.5 text-xs font-medium rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+          >
+            Discard
+          </button>
+          <button
+            type="button"
+            autoFocus
+            onClick={() => {
+              setFormData({ ...initialForm, ...draft.form });
+              setDraft(null);
+            }}
+            className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm"
+          >
+            Restore
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col h-full">
