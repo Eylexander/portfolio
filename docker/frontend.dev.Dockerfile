@@ -4,7 +4,7 @@
 # build-env #
 #############
 
-FROM node:25
+FROM node:26
 
 WORKDIR /app
 
